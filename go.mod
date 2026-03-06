@@ -3,7 +3,7 @@ module github.com/yarosurawu/tasks-service
 go 1.25.6
 
 require (
-	github.com/yarosurawu/project-protos v0.0.0-20260306135149-a5aec7f4fac5
+	github.com/yarosurawu/project-protos v0.0.0-20260306212410-27b987724338
 	google.golang.org/grpc v1.79.1
 	gorm.io/driver/postgres v1.6.0
 	gorm.io/gorm v1.25.10

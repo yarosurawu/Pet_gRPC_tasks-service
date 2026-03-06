@@ -4,6 +4,7 @@ type ServiceInterface interface {
 	CreateTask(taskToCreate Task) (Task, error)
 	GetAllTasks() ([]Task, error)
 	GetTaskByID(id uint) (Task, error)
+	GetTasksForUser(userID uint) ([]Task, error)
 	UpdateTask(whatToUpdate Task) (Task, error)
 	DeleteTask(id uint) error
 }
@@ -22,6 +23,16 @@ func (s *structService) GetAllTasks() ([]Task, error) {
 
 func (s *structService) GetTaskByID(id uint) (Task, error) {
 	return s.repo.GetTaskByID(id)
+}
+
+func (s *structService) GetTasksForUser(userID uint) ([]Task, error) {
+	tasks, err := s.repo.GetTasksByUserID(userID)
+
+	if err != nil {
+		return []Task{}, err
+	}
+
+	return tasks, nil
 }
 
 func (s *structService) CreateTask(taskToCreate Task) (Task, error) {

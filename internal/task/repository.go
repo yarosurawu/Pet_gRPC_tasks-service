@@ -8,6 +8,7 @@ type RepositoryInterface interface {
 	CreateTask(postTask *Task) error
 	GetAllTasks() ([]Task, error)
 	GetTaskByID(id uint) (Task, error)
+	GetTasksByUserID(userID uint) ([]Task, error)
 	UpdateTask(postTask Task) error
 	DeleteTask(id uint) error
 }
@@ -31,6 +32,18 @@ func (r *structRepository) GetTaskByID(id uint) (Task, error) {
 	var postTask Task
 	err := r.db.First(&postTask, "id = ?", id).Error
 	return postTask, err
+}
+
+func (r *structRepository) GetTasksByUserID(userID uint) ([]Task, error) {
+	var tasks []Task
+
+	result := r.db.Where("user_id = ?", userID).Find(&tasks)
+
+	if result.Error != nil {
+		return nil, result.Error
+	}
+
+	return tasks, nil
 }
 
 func (r *structRepository) CreateTask(postTask *Task) error {

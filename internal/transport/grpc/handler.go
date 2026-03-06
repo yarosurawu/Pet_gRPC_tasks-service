@@ -22,7 +22,6 @@ func NewHandler(svc task.ServiceInterface, uc userpb.UserServiceClient) *Handler
 }
 
 func (h *Handler) CreateTask(ctx context.Context, req *taskpb.CreateTaskRequest) (*taskpb.CreateTaskResponse, error) {
-
 	if _, err := h.userClient.GetUser(ctx, &userpb.User{Id: req.UserId}); err != nil {
 		return nil, fmt.Errorf("user %d not found: %w", req.UserId, err)
 	}
@@ -34,6 +33,28 @@ func (h *Handler) CreateTask(ctx context.Context, req *taskpb.CreateTaskRequest)
 	}
 
 	return &taskpb.CreateTaskResponse{Task: &taskpb.Task{Id: uint32(t.ID), Title: t.Task, IsDone: t.IsDone, UserId: uint32(*t.UserID)}}, nil
+}
+
+func (h *Handler) ListTaskByUser(ctx context.Context, req *taskpb.ListTasksByUserRequest) (*taskpb.ListTasksByUserResponse, error) {
+	tasks, err := h.svc.GetTasksForUser(uint(req.UserId))
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to get tasks for user %d: %v", req.UserId, err)
+	}
+
+	var pbTasks []*taskpb.Task
+
+	for _, t := range tasks {
+		pbTasks = append(pbTasks, &taskpb.Task{
+			Id:     uint32(t.ID),
+			Title:  t.Task,
+			IsDone: t.IsDone,
+			UserId: uint32(*t.UserID),
+		})
+	}
+
+	return &taskpb.ListTasksByUserResponse{
+		Tasks: pbTasks,
+	}, nil
 }
 
 func (h *Handler) GetTask(ctx context.Context, req *taskpb.Task) (*taskpb.Task, error) {
